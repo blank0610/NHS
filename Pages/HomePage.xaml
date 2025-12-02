@@ -1,0 +1,334 @@
+﻿<Page x:Class="NHS_project.Pages.HomePage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:local="clr-namespace:NHS_project.Pages"
+      Title="Home">
+
+    <Page.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
+
+        <!-- Converter defined as a top-level class in HomePage.xaml.cs -->
+        <local:AddressPostcodeConverter x:Key="AddressPostcodeConverter"/>
+
+        <!-- styles -->
+        <Style x:Key="HintText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#7A7A7A"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+
+        <Style x:Key="LabelBold" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Margin" Value="0,8,0,2"/>
+        </Style>
+
+        <Style TargetType="Separator">
+            <Setter Property="Margin" Value="0,8,0,8"/>
+            <Setter Property="Background" Value="#E5E7EB"/>
+            <Setter Property="Height" Value="1"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Separator">
+                        <Rectangle Height="{TemplateBinding Height}"
+                                   Fill="{TemplateBinding Background}"
+                                   HorizontalAlignment="Stretch"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Page.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="16">
+
+            <!-- page status -->
+            <!-- margin = "Left, Top, Right, Bottom -->
+            <TextBlock x:Name="StatusText" Foreground="#0B6BCB" Margin="0,0,0,8" />
+
+            <!-- main card -->
+            <Border Background="White" CornerRadius="10" Padding="16" BorderBrush="#E5E7EB" BorderThickness="1">
+                <StackPanel>
+
+                    <!-- Postcode -->
+
+                    <TextBlock Text="Post Code" FontWeight="SemiBold" Margin="0,10,0,10"/>
+                    <Grid>
+                        <TextBox x:Name="PostcodeBox"
+                                 Height="36"
+                                 VerticalContentAlignment="Center"
+                                 Padding="8,0"
+                                 Background="White"/>
+                        <TextBlock Text="LL57 2AP"
+                                   Foreground="#999"
+                                   Margin="12,0,0,0"
+                                   VerticalAlignment="Center"
+                                   IsHitTestVisible="False"
+                                   Visibility="{Binding Text.IsEmpty, ElementName=PostcodeBox, Converter={StaticResource BoolToVisibility}}"/>
+
+                    </Grid>
+
+                    <!-- Age -->
+                    <TextBlock Text="Age" FontWeight="SemiBold" Margin="0,10,0,10"/>
+                    <Grid>  <!-- Age enter bar display -->
+
+                        <TextBox x:Name="AgeBox"
+                                 Height="36"
+                                 VerticalContentAlignment="Center"
+                                 Padding="8,0"
+                                 Background="White"/>
+                        <TextBlock Text="18"
+                                   Foreground="#999"
+                                   Margin="12,0,0,0"
+                                   VerticalAlignment="Center"
+                                   IsHitTestVisible="False"
+                                   Visibility="{Binding Text.IsEmpty, ElementName=AgeBox, Converter={StaticResource BoolToVisibility}}"/>
+                                    <!-- for place holder when text bar empty display word if not diplay none -->
+
+                    </Grid>
+
+
+                    <!-- Search box + button -->
+                    <TextBlock Text="Search For Service" FontWeight="SemiBold" Margin="0,10,0,0"/>
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition/>
+                            <ColumnDefinition Width="46"/>
+                        </Grid.ColumnDefinitions>
+                        
+                        <TextBox x:Name="SearchBox"
+                                 Margin="0,0,0,10"
+                                 Height="36"
+                                 VerticalContentAlignment="Center"
+                                 KeyDown="SearchBox_KeyDown"/>
+                        <TextBlock Text="GP, School, Dentist, Opticain"
+                                   Foreground="#999"
+                                   Margin="12,0,0,10"
+                                   VerticalAlignment="Center"
+                                   IsHitTestVisible="False"
+                                   Visibility="{Binding Text.IsEmpty, ElementName=SearchBox, Converter={StaticResource BoolToVisibility}}"/>
+
+                        <Button Grid.Column="1" x:Name="SearchBtn" Height="36" Width="36" Margin="6,0,0,10"
+                                ToolTip="Search" Click="HeaderSearch_Click">
+                            <Viewbox Stretch="Uniform">
+                                <TextBlock Text="🔍"/>
+                            </Viewbox>
+                        </Button>
+                    </Grid>
+
+
+                    <TextBlock Text="Select Service" Margin="0,18,0,2" FontSize="16" FontWeight="Bold"/>
+                    <TextBlock Style="{StaticResource HintText}" Text="Available services near you"/>
+                    
+                    <!-- Result limit filter -->
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0" VerticalAlignment="Center">
+                        <ComboBox x:Name="ResultLimitBox"
+                                  Width="110"
+                                  Height="25"
+                                  SelectedIndex="0"
+                                  HorizontalContentAlignment="Center"
+                                  VerticalContentAlignment="Center">
+
+                            <ComboBoxItem Content="Nearest" Tag="1"/> 
+                            <ComboBoxItem Content="5" Tag="5"/>
+                            <ComboBoxItem Content="All" Tag="0"/>
+                            <!-- 0 means no limit - all results - display all -->
+                        </ComboBox>
+                    </StackPanel>
+
+                    <!-- Category accordion -->
+                    <ItemsControl x:Name="CategoryList" Margin="0,12,0,0" ItemsSource="{Binding Categories}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel>
+
+                                    <!-- Header -->
+                                    <Button Click="CategoryHeader_Click"
+                                            CommandParameter="{Binding}"
+                                            Background="Transparent"
+                                            BorderThickness="0"
+                                            Padding="0" Margin="0,6,0,6">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="40"/>
+                                                <ColumnDefinition/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <!-- Icon circle -->
+                                            <Border Width="28" Height="28" CornerRadius="14" Background="#F3F3F3"
+                                                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <Viewbox Stretch="Uniform">
+                                                    <TextBlock Text="{Binding Icon}" TextAlignment="Center"/>
+                                                </Viewbox>
+                                            </Border>
+
+                                            <!-- Name + subtitle -->
+                                            <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                                                <TextBlock Style="{StaticResource HintText}" Text="{Binding Subtitle}"/>
+                                            </StackPanel>
+
+                                            <!-- Chevron -->
+                                            <TextBlock Grid.Column="2"
+                                                       Text="{Binding Chevron}"
+                                                       FontSize="14"
+                                                       Foreground="#666"
+                                                       Margin="6,0,0,0"
+                                                       VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </Button>
+
+                                    <!-- Expanded details -->
+
+                                    <Border Margin="40,6,0,8" Padding="12" CornerRadius="8" Background="#FAFAFA"
+                                        Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVisibility}}">
+                                        <StackPanel>
+
+                                            <!-- Flat rows that expand inline -->
+                                            <ItemsControl ItemsSource="{Binding Results}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <StackPanel>
+
+                                                            <!-- Row button (consistent layout) -->
+                                                            <Button Click="ResultRow_Click"
+                                                                Background="Transparent"
+                                                                BorderThickness="0"
+                                                                Padding="8,6"
+                                                                Margin="0,0,0,0"
+                                                                HorizontalContentAlignment="Stretch">
+                                                                <Grid>
+                                                                    <Grid.ColumnDefinitions>
+                                                                        <ColumnDefinition Width="40"/>
+                                                                        <ColumnDefinition/>
+                                                                        <ColumnDefinition Width="Auto"/>
+                                                                    </Grid.ColumnDefinitions>
+
+                                                                    <!-- Icon -->
+                                                                    <Border Width="28" Height="28" CornerRadius="14" Background="#EEEEEE"
+                                                                        HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                                        <Viewbox Stretch="Uniform">
+                                                                            <TextBlock Text="{Binding Icon}"/>
+                                                                        </Viewbox>
+                                                                    </Border>
+
+                                                                    <!-- Name + distance -->
+                                                                    <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                                                                        <TextBlock Text="{Binding Name}"
+                                                                             FontWeight="SemiBold"
+                                                                             TextTrimming="CharacterEllipsis"/>
+                                                                        <TextBlock Foreground="#7A7A7A" FontSize="12"
+                                                                            Text="{Binding DistanceKm, StringFormat={}{0:F1} km}"/>
+                                                                    </StackPanel>
+
+                                                                    <!-- Chevron that reflects IsOpen -->
+                                                                    <TextBlock Grid.Column="2"
+                                                                       FontSize="16"
+                                                                       Foreground="#666"
+                                                                       Margin="6,0,0,0"
+                                                                       VerticalAlignment="Center">
+                                                                        <TextBlock.Style>
+                                                                            <Style TargetType="TextBlock">
+                                                                                <Setter Property="Text" Value="▸"/>
+                                                                                <Style.Triggers>
+                                                                                    <DataTrigger Binding="{Binding IsOpen}" Value="True">
+                                                                                        <Setter Property="Text" Value="▾"/>
+                                                                                    </DataTrigger>
+                                                                                </Style.Triggers>
+                                                                            </Style>
+                                                                        </TextBlock.Style>
+                                                                    </TextBlock>
+                                                                </Grid>
+                                                            </Button>
+
+                                                            <!-- Inline details for this row -->
+                                                            <StackPanel Margin="40,0,0,6"
+                                                                Visibility="{Binding IsOpen, Converter={StaticResource BoolToVisibility}}">
+                                                                <TextBlock Text="Name:" Style="{StaticResource LabelBold}"/>
+                                                                <TextBlock Text="{Binding Name}"/>
+
+                                                                <TextBlock Text="Address:" Style="{StaticResource LabelBold}"/>
+                                                                <TextBlock>
+                                                                    <TextBlock.Text>
+                                                                        <MultiBinding Converter="{StaticResource AddressPostcodeConverter}">
+                                                                            <Binding Path="Address"/>
+                                                                            <Binding Path="Postcode"/>
+                                                                        </MultiBinding>
+                                                                    </TextBlock.Text>
+                                                                </TextBlock>
+
+                                                                <TextBlock Text="Telephone:" Style="{StaticResource LabelBold}"/>
+                                                                <TextBlock Text="{Binding Telephone}"/>
+
+                                                                <TextBlock Text="Distance:" Style="{StaticResource LabelBold}"/>
+                                                                <TextBlock>
+                                                                    <Run Text="{Binding DistanceKm, StringFormat={}{0:F1} km}"/>
+                                                                    <Run Text=" from "/>
+                                                                    <Run Text="{Binding ElementName=PostcodeBox, Path=Text}"/>
+                                                                </TextBlock>
+
+                                                                <!-- Age band: only for School AND when Age has a value -->
+                                                                <StackPanel Margin="0,6,0,0">
+                                                                    <StackPanel.Style>
+                                                                        <Style TargetType="StackPanel">
+                                                                            <!-- default: hide -->
+                                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                                            <Style.Triggers>
+                                                                                <!-- show for School -->
+                                                                                <DataTrigger Binding="{Binding Type}" Value="School">
+                                                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                                                </DataTrigger>
+
+                                                                                <!-- but hide if Age is empty or null -->
+                                                                                <DataTrigger Binding="{Binding Age}" Value="">
+                                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                                </DataTrigger>
+                                                                                <DataTrigger Binding="{Binding Age}" Value="{x:Null}">
+                                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </StackPanel.Style>
+
+                                                                    <TextBlock Text="Age band:" Style="{StaticResource LabelBold}"/>
+                                                                    <TextBlock Text="{Binding Age}"/>
+                                                                </StackPanel>
+
+                                                            </StackPanel>
+
+                                                            <Separator Margin="0,0,0,0"/>
+                                                        </StackPanel>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+
+                                                <!-- Use a StackPanel so items take full width and stay consistent -->
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <StackPanel/>
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                            </ItemsControl>
+
+                                        </StackPanel>
+                                    </Border>
+
+
+
+
+
+                                    <Separator/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- bottom status -->
+                    <TextBlock x:Name="StatusTextBottom"
+                               Margin="0,8,0,0"
+                               Foreground="#6A6A6A"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>
